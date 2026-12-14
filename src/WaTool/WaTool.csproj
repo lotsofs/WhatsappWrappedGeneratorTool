@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WhatsAppAnalysis</AssemblyName>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>WhatsApp Wrapped</Product>
+    <RootNamespace>WaTool</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Restore for win-x64 always, so the first publish after an edit here finds it (NETSDK1047 otherwise). -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.8" />
+    <PackageReference Include="Svg.Skia" Version="5.2.5" />
+  </ItemGroup>
+
+  <!-- The build scripts live in the repo's sql\ folder, plain files you can edit; they are built into the exe,
+       so the published WhatsAppAnalysis.exe is one file. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\sql\*.sql" LogicalName="sql/%(Filename)%(Extension)" />
+    <!-- Noto emoji images for the cards (see emoji\LICENSE-*.txt). -->
+    <EmbeddedResource Include="emoji\noto-emoji.zip" LogicalName="emoji/noto-emoji.zip" />
+    <!-- The cards' font, Fredoka: TTF for the PNG, WOFF2 inside each SVG (see fonts\LICENSE-fredoka.txt). -->
+    <EmbeddedResource Include="fonts\Fredoka-*.*" LogicalName="fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- dotnet publish -c Release (F5 does it too): the user build, one self-contained WhatsAppAnalysis.exe in build\ at
+       the repo root, to share as is; no .NET install needed. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\build\</PublishDir>
+  </PropertyGroup>
+
+</Project>

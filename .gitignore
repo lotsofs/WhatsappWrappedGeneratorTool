@@ -1,0 +1,26 @@
+# Your backup, key and databases: never commit these.
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.crypt*
+*.key
+key
+*.vcf
+key.txt
+myName.txt
+input/
+output/
+WhatsApp Wrapped */
+
+# Details personal to this PC
+CLAUDE.local.md
+
+# Build output
+/WhatsAppAnalysis-*
+bin/
+obj/
+build/
+.vs/
+*.user

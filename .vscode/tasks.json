@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Run by F5: the test build for the debugger, then the user build in build\.
+      "label": "build",
+      "dependsOn": ["test build", "user build"],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "test build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/src/WaTool/WaTool.csproj", "-c", "Debug"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      // One self-contained WhatsAppAnalysis.exe in build\, as a user would get it; it uses the input\ and output\ folders next to itself.
+      "label": "user build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["publish", "${workspaceFolder}/src/WaTool/WaTool.csproj", "-c", "Release"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // F5: debugs a test build on the repo's data\ folder, after making the user build in build\ (see tasks.json).
+      "name": "WhatsAppAnalysis",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/WaTool/bin/Debug/net8.0/WhatsAppAnalysis.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "env": { "WATOOL_DATA": "${workspaceFolder}/data" },
+      "console": "externalTerminal",
+      "stopAtEntry": false
+    }
+  ]
+}
