@@ -78,4 +78,11 @@
     <PublishDir>$(MSBuildThisFileDirectory)..\..\build\</PublishDir>
   </PropertyGroup>
 
+  <!-- SkiaSharp's packages bring debug symbols for their native DLLs, which would land beside the exe. -->
+  <Target Name="DropNativePdbs" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
 </Project>
