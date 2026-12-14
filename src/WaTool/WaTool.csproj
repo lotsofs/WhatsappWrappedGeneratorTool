@@ -30,8 +30,44 @@
     <EmbeddedResource Include="fonts\Fredoka-*.*" LogicalName="fonts/%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- dotnet publish -c Release (F5 does it too): the user build, one self-contained WhatsAppAnalysis.exe in build\ at
-       the repo root, to share as is; no .NET install needed. -->
+  <!-- The decrypter: crypt15-decrypt, the git submodule in lib\, published once into obj\ as one self-contained
+       crypt15.exe, then copied into a crypt15-decrypt\ folder beside the build's and the publish's exe, where
+       Crypt15.cs runs it. Never edit the submodule: it is written apart from this repo. -->
+  <PropertyGroup>
+    <DecrypterProject>$(MSBuildThisFileDirectory)..\..\lib\crypt15-decrypt\src\Crypt15Decrypt\Crypt15Decrypt.csproj</DecrypterProject>
+    <DecrypterStage>$(MSBuildThisFileDirectory)obj\crypt15-decrypt\</DecrypterStage>
+    <DecrypterFolder>crypt15-decrypt</DecrypterFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DecrypterSources Include="$(MSBuildThisFileDirectory)..\..\lib\crypt15-decrypt\src\Crypt15Decrypt\**\*.cs;$(DecrypterProject)"
+                      Exclude="$(MSBuildThisFileDirectory)..\..\lib\crypt15-decrypt\src\Crypt15Decrypt\obj\**;$(MSBuildThisFileDirectory)..\..\lib\crypt15-decrypt\src\Crypt15Decrypt\bin\**" />
+  </ItemGroup>
+
+  <Target Name="CheckDecrypter" BeforeTargets="Build">
+    <Error Condition="!Exists('$(DecrypterProject)')"
+           Text="The decrypter's source is missing from lib\crypt15-decrypt. Run: git submodule update --init" />
+  </Target>
+
+  <Target Name="PublishDecrypter" AfterTargets="CheckDecrypter" Inputs="@(DecrypterSources)" Outputs="$(DecrypterStage)crypt15.exe">
+    <Exec Command="dotnet publish &quot;$(DecrypterProject)&quot; -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o &quot;$(DecrypterStage.TrimEnd('\'))&quot; -v q -nologo" />
+  </Target>
+
+  <Target Name="CopyDecrypterToOutput" AfterTargets="Build" DependsOnTargets="PublishDecrypter">
+    <Copy SourceFiles="$(DecrypterStage)crypt15.exe" DestinationFolder="$(OutDir)$(DecrypterFolder)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyDecrypterToPublish" AfterTargets="Publish" DependsOnTargets="PublishDecrypter">
+    <Copy SourceFiles="$(DecrypterStage)crypt15.exe" DestinationFolder="$(PublishDir)$(DecrypterFolder)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- The user build ships the README beside the exe. -->
+  <Target Name="CopyReadmeToPublish" AfterTargets="Publish">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\README.md" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- dotnet publish -c Release (F5 does it too): the user build in build\ at the repo root, to share as is; no .NET
+       install needed. WhatsAppAnalysis.exe is one self-contained file, with the decrypter in crypt15-decrypt\ and README.md beside it. -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>

@@ -2,24 +2,6 @@
 
 Detail for the items in [TODO.md](TODO.md). Every check here prints counts, shares and type codes only, never message text, names or numbers (see [CLAUDE.md](../CLAUDE.md)).
 
-## DEC — Decryption
-
-**What:** `Crypt15.Decrypt` only says this version can't decrypt yet, so the guide and plain runs stop at the backup; `wa build` on a msgstore.db decrypted elsewhere still works. How to decrypt the backup is still to be worked out.
-
-**Plan:** once it is known, write it into `Crypt15`, keeping what the rest of the tool calls and expects:
-- The key: `KeyFile.Read(path)` already gives the key's bytes from the 64 hex digits.
-- `Crypt15.Decrypt(rootKey, inPath, outPath)`: nothing at `outPath` changes unless it all checks out; temp files beside it, put in place with `Files.Replace`. A wrong key throws `WrongKeyError` (the guide then offers to type it again), so it must be told apart from a damaged backup before anything is unpacked. Backups run to gigabytes, so they are streamed.
-- Errors are `UserError`s with their texts in `S.Errors`, beside `BackupNotFound` and `WrongKey`; `NoDecryptionYet` goes.
-
-**Verify:** without printing key bytes, text or names:
-- the real backup gives the same SHA-256 as an earlier decrypt of it;
-- the key with spaces and line breaks in it gives the same output;
-- a wrong key gives `WrongKeyError` and writes nothing, and with `WATOOL_GUIDE=1` the guide offers to type it again;
-- damaged and wrong-kind files give plain errors, with no stack trace;
-- then the usual made-up Wrapped and real-data count checks.
-
-**Docs:** README (How to run), CLAUDE.md (the Crypt15.cs line).
-
 ## NUM — Number changes WhatsApp didn't record
 
 **What:** `02_contacts.sql` merges the number changes WhatsApp records (`ms.message_system_number_change`), following chains, so old and new IDs share one contact. Someone who got a new number without the change-number feature, and just started messaging from it, is still two contacts. The user chose recorded changes only for now.
@@ -73,6 +55,16 @@ In 2026's 1-on-1 chats of the December backup, 25, 32 and 55 also appear (25 and
 **Verify:** the `--vulnerable --include-transitive` list is empty; `sqlite_version()` is 3.50.2 or later; the decrypter test file still decrypts byte for byte; the December build gives the counts in CLAUDE.local.md; the published exe still runs without .NET.
 
 **Docs:** none beyond this item.
+
+## NET — .NET 8 is out of support
+
+**What:** `WaTool.csproj` targets `net8.0`, and .NET 8's support ended on 10 November 2026, so the self-contained exe carries a runtime that gets no more security fixes. The decrypter in `lib\crypt15-decrypt` already targets .NET 10 (LTS), and the .NET 10 SDK is on this PC.
+
+**Plan:** set `<TargetFramework>net10.0</TargetFramework>`; fix the `bin/Debug/net8.0` path in `.vscode\launch.json`; build with no warnings (newer analyzers may flag things); check the packages still restore. Do it before or with LIB, whose package choice may depend on it.
+
+**Verify:** the usual made-up Wrapped files are identical to before (hashes); the guide transcripts are the same; the published exe runs without .NET installed and the real build gives the counts in CLAUDE.local.md.
+
+**Docs:** README (the SDKs needed to build), CLAUDE.md (the .NET 8 mention and the release's runtime licences).
 
 ## OLD — Backups from older WhatsApp versions
 

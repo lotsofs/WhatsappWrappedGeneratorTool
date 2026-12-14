@@ -92,7 +92,8 @@ void Decrypt(string key, string input, string output)
 {
     Console.WriteLine(S.Cli.Decrypting(input, output));
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
-    var (tables, removed) = Start.Decrypt(KeyFile.Read(key), input, output, part =>
+    KeyFile.Read(key);
+    var (tables, removed) = Start.Decrypt(key, input, output, part =>
     {
         if (part == Start.Part.EmptyTables) Console.WriteLine(S.Cli.Decrypted(new FileInfo(output).Length / 1048576.0));
     });

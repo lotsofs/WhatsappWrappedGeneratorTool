@@ -151,13 +151,12 @@ static class Start
     public static void Analyse(FileInfo key, FileInfo backup, FileInfo? vcf, FileInfo analysis, string outDir,
                                Action<Part, string?>? status = null)
     {
-        byte[] k;
-        try { k = KeyFile.Read(key.FullName); }
+        try { KeyFile.Read(key.FullName); }
         catch (UserError) { throw new UserError(S.Start.NotAKey(key.Name)); }
 
         // Only msgstore: the phone's wa.db.crypt15 backup was found to hold no contacts (wa_contacts empty).
         string decrypted = Path.Combine(outDir, S.Files.Decrypted);
-        Decrypt(k, backup.FullName, decrypted, part => status?.Invoke(part, null));
+        Decrypt(key.FullName, backup.FullName, decrypted, part => status?.Invoke(part, null));
         Builder.Build(decrypted, null, vcf?.FullName, analysis.FullName, quiet: true,
                       status: status is null ? null : script => status(Part.Build, script));
         analysis.Refresh();
@@ -168,10 +167,11 @@ static class Start
     /// <summary>Decrypts a backup into a database, then writes its copy without the empty tables beside it.</summary>
     /// <param name="status">Told when each part starts: <see cref="Part.Decrypt"/>, then <see cref="Part.EmptyTables"/>.</param>
     /// <returns>How many tables the database has, and how many the copy leaves out.</returns>
-    public static (int Tables, int Removed) Decrypt(byte[] key, string backup, string output, Action<Part>? status = null)
+    /// <param name="keyPath">The key file, already checked with <see cref="KeyFile.Read"/>.</param>
+    public static (int Tables, int Removed) Decrypt(string keyPath, string backup, string output, Action<Part>? status = null)
     {
         status?.Invoke(Part.Decrypt);
-        Crypt15.Decrypt(key, backup, output);
+        Crypt15.Decrypt(keyPath, backup, output);
         Builder.UseRollbackJournal(output);
         status?.Invoke(Part.EmptyTables);
         return EmptyTables.WriteCopy(output);

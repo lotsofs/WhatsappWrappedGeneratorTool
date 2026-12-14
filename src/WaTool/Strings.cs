@@ -71,6 +71,8 @@ static class S
         public const string MyName = "myName.txt";
         public const string Analysis = "analysis.db";
         public const string Decrypted = "msgstore.db";
+        /// <summary>The decrypter, crypt15-decrypt, in its folder beside the exe (WaTool.csproj puts it there).</summary>
+        public const string DecrypterFolder = "crypt15-decrypt", Decrypter = "crypt15.exe";
         /// <summary>Beside each decrypted database: "msgstore (no empty tables).db".</summary>
         public static string WithoutEmptyTables(string stem, string extension) => $"{stem} (no empty tables){extension}";
 
@@ -379,8 +381,11 @@ static class S
             $"{path} doesn't hold the 64-digit key ({bytes} bytes; a key file has 64 hex digits, spaces allowed).";
 
         public static string BackupNotFound(string path) => $"Backup not found: {path}";
-        public const string NoDecryptionYet =
-            "This version can't decrypt backups yet. Put a decrypted msgstore.db in the output folder and run: wa build";
+        public static string NoDecrypter(string path) =>
+            $"The decrypter is missing: {path}. It comes with WhatsAppAnalysis.exe, in the {Files.DecrypterFolder} folder beside it: unzip the whole download, not just the exe.";
+        public static string DecryptFailed(string message) => $"The backup couldn't be decrypted: {message}";
+        public static string DecrypterExit(int code) => $"the decrypter stopped with exit code {code}.";
+        public const string NotADatabase = "The backup opened, but it isn't a WhatsApp message database. Use msgstore.db.crypt15.";
         public const string WrongKey = "Decryption failed: Wrong key, or the backup is damaged.";
 
         public static string CopyFailedCheck(string file) =>

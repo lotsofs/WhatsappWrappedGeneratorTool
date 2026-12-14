@@ -1,0 +1,3 @@
+[submodule "lib/crypt15-decrypt"]
+	path = lib/crypt15-decrypt
+	url = https://github.com/lotsofs/crypt15-decrypt.git

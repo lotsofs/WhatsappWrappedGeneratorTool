@@ -20,19 +20,19 @@ The repo is public. Details personal to this PC (paths, counts from the user's o
 
 ```
 dotnet build -c Release                    # src\WaTool, assembly name WhatsAppAnalysis
-dotnet publish src\WaTool -c Release       # the user build: build\WhatsAppAnalysis.exe, one self-contained file, no .NET needed
+dotnet publish src\WaTool -c Release       # the user build: build\WhatsAppAnalysis.exe, one self-contained file, no .NET needed, with build\crypt15-decrypt\crypt15.exe and README.md
 wa update | wa decrypt ... | wa build ...  # wa.cmd at the repo root runs it via dotnet run, with WATOOL_DATA=<repo>\data
 ```
 
 From Git Bash run `./wa.cmd`. PowerShell scripts are disabled on this machine, so it is a batch file. Inputs (key, backups, .vcf, myName.txt) are read from `input\` and outputs (decrypted databases, analysis.db, the Wrappeds) written to `output\`, both in the folder `WATOOL_DATA` names, else the exe's own folder; the exe knows nothing of the repo. F5 in VS Code makes the user build in `build\`, then debugs the Debug build (`src\WaTool\bin\Debug`) with `WATOOL_DATA` set to the repo's `data\`, in its own console window; `.vscode\launch.json` holds the args. The build has no warnings (`TreatWarningsAsErrors`).
 
-A release is a zip made by hand from the published exe: a `WhatsAppAnalysis-<version>\` folder with the exe, README.md and `licences\` with the font and emoji licences, the .NET runtime's LICENSE and THIRD-PARTY-NOTICES, SkiaSharp's THIRD-PARTY-NOTICES and a THIRD-PARTY-NOTICES.txt for the NuGet packages. The version is `<Version>` in the csproj. `WhatsAppAnalysis-*` files at the repo root (the zip, its release notes) are git-ignored.
+A release is a zip made by hand from the published files: a `WhatsAppAnalysis-<version>\` folder with the exe, `crypt15-decrypt\crypt15.exe`, README.md (all three from `build\`) and `licences\` with crypt15-decrypt's LICENSE (MIT) and the licences of the packages its csproj uses, the font and emoji licences, the .NET runtime's LICENSE and THIRD-PARTY-NOTICES, SkiaSharp's THIRD-PARTY-NOTICES and a THIRD-PARTY-NOTICES.txt for the NuGet packages. The version is `<Version>` in the csproj. `WhatsAppAnalysis-*` files at the repo root (the zip, its release notes) are git-ignored.
 
 ## Layout
 
 - `src\WaTool\`:
   - `Strings.cs`: every text a user sees (console, errors, the Wrapped's text files, cards, charts and page, and the names of the files and folders read and written), as constants and small functions in `S`, with `S.Culture` for numbers and dates and `S.Dates` for date patterns. Sentences stay whole with their values passed in; a line with boxed parts on a card or chart is a template whose `{placeholders}` become boxes (`Parts` in `WrappedCard.cs`). New user-facing text goes here, not in the other files. Not in it: WhatsApp's own file names, analysis.db's tables and columns, older versions' file names, and the command line's commands and options.
-  - `Crypt15.cs`: decryption, for now a stand-in that says this version can't decrypt yet; how to decrypt is still to be worked out (DEC in `docs\TODO.md`).
+  - `Crypt15.cs`: decryption, by running `crypt15-decrypt\crypt15.exe` beside the exe with the key file's path (never the key itself), its output to a temp file put in place with `Files.Replace`; its exit code 3 becomes `WrongKeyError`, any other failure a `UserError` with its first error line.
   - `KeyFile.cs`: reads the key, 64 hex digits in `key.txt` (or `key`); WhatsApp's own `encrypted_backup.key`, which only a rooted phone gives, isn't supported.
   - `Builder.cs`: attaches the sources read-only as `ms` and `wa`, runs `sql\*.sql` in name order, prints counts.
   - `VCard.cs`: reads the .vcf: FN as the name, and N's given and family name for `contacts.first_name`/`last_name`.
@@ -50,13 +50,14 @@ A release is a zip made by hand from the published exe: a `WhatsAppAnalysis-<ver
   - `Db.cs`: opens a database without pooling (so the file is free once it's closed), and runs and reads queries, for every other file.
   - `UserError.cs`: `UserError`, an error the user can fix, printed without a stack trace; `WrongKeyError`, after which the guide offers to type the key again.
   - `ConsoleWindow.cs`: in a console window wa has to itself (double-click, debugger), waits for a key after an error or the list of files to add; a run that went fine closes right away (the debugger always waits).
+- `lib\crypt15-decrypt\`: the decrypter, a git submodule (github.com/lotsofs/crypt15-decrypt, MIT, .NET 10). It is written apart from this repo: never edit it, and keep anything about the backup's file format out of this repo. `WaTool.csproj` publishes it once into `obj\crypt15-decrypt\` as one self-contained `crypt15.exe` (skipped while its source is unchanged) and copies that into a `crypt15-decrypt\` folder beside the built and the published exe. Building it takes the .NET 10 SDK; a clone without the submodule stops with a message to run `git submodule update --init`.
 - `sql\`: the build, embedded in the exe as resources (`sql/<name>`), so an edit needs a rebuild. Temp tables made by `02_contacts.sql` (`jid_contact`: msgstore JID row → `contacts.id`, with a person's privacy-ID device rows and recorded number changes already folded into one contact) are used by the later scripts. A wa.db is only attached when `build --wadb` names one: the phone's `wa.db.crypt15` backup was found to have an empty `wa_contacts` (2026-12-13), so it isn't used. Without one, `wa` is an in-memory database with an empty `wa_contacts`, so scripts never need a special case.
 - `queries\examples.sql`: starter queries for the user.
 
 ## Verifying a change
 
 There is no test project. Checks:
-- Decryption: the checks in DEC's plan (`docs\Tasks.md`), and a real backup decrypted to the same SHA-256 as an earlier decrypt of it.
+- Decryption: a real backup decrypted to the same SHA-256 as an earlier decrypt of it; a wrong key gives the wrong-key error (with `WATOOL_GUIDE=1` the guide offers to type it again) and leaves no file behind; damaged files give a plain error, no stack trace.
 - Builds and Wrappeds compared by counts with the last ones. Those come from the user's own backups, so they're in `CLAUDE.local.md`.
 - All output aggregate-only, as above.
 

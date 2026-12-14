@@ -14,7 +14,7 @@ Unfortunately, it only works on Windows and only for backups made on Android.
 
 ## What you need
 
-- A 64-bit Windows PC. Nothing needs installing: `WhatsAppAnalysis.exe` contains everything it needs. Only building it from the source takes the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+- A 64-bit Windows PC. Nothing needs installing: the download contains everything it needs. Keep the `crypt15-decrypt` folder next to `WhatsAppAnalysis.exe`; it holds the decrypter. Only building it from the source takes the [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) and [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) SDKs, and a clone with its submodule (`git clone --recursive`, or `git submodule update --init` afterwards).
 - The backup in crypt15 format and its 64-digit encryption key. The program will guide you on where to find them.
 
 ## Getting the files off your Android phone
@@ -27,8 +27,6 @@ WhatsApp keeps changing its menus, and tries out different ones on different pho
 
 ## How to run
 
-Decryption is being rewritten: until it's back, this version can't open a backup itself, only build from a `msgstore.db` that is already decrypted (`wa build`).
-
 Double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
 
 ## Licence
@@ -36,6 +34,8 @@ Double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. 
 None yet: all rights reserved. The bundled emoji, flags and font keep their own licences, which are next to them in [src/WaTool/emoji](src/WaTool/emoji) and [src/WaTool/fonts](src/WaTool/fonts).
 
 ## Credits
+
+Decryption: [crypt15-decrypt](https://github.com/lotsofs/crypt15-decrypt), under the MIT licence.
 
 Emoji images: [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google.
 
