@@ -12,6 +12,18 @@ This tool handles both: It decrypts the database, then turns it into human-reada
 
 Unfortunately, it only works on Windows and only for backups made on Android.
 
+## What you get
+
+A Wrapped for each year, and one for all time: charts of who you talked to most, a card and a text file for each person, and a page with all of them. These two are from a real Wrapped, with every name changed.
+
+The timeline: messages with text in each 1-on-1 chat, added up over the year.
+
+![Timeline of the year's messages per person](docs/examples/Timeline.svg)
+
+A person's card:
+
+<img src="docs/examples/Alice.svg" alt="Card for one person" width="420">
+
 ## What you need
 
 - A 64-bit Windows PC. Nothing needs installing: the download contains everything it needs. Keep the `crypt15-decrypt` folder next to `WhatsAppAnalysis.exe`; it holds the decrypter. Only building it from the source takes the [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) and [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) SDKs, and a clone with its submodule (`git clone --recursive`, or `git submodule update --init` afterwards).
