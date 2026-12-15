@@ -49,7 +49,7 @@ Cards' font: [Fredoka](https://github.com/hafontia/Fredoka-One) by The Fredoka P
 
 ## Examples
 
-Examples Wrapped images, formed from real data, but with fake names.
+Example Wrapped images, formed from real data, but with fake names.
 
 <img src="docs/examples/Alice.svg" alt="Card for one person" width="420">
 

@@ -6,6 +6,7 @@ Finished [TODO](TODO.md) items, newest first. A code can be reused once its item
 
 | Date | Code | Area | Change | Why / how |
 |---|---|---|---|---|
+| 2026-12-15 | — | Docs | Fix a typo in the README's examples | "Examples Wrapped images" now reads "Example Wrapped images". |
 | 2026-12-15 | — | Licence | License the project under MIT and trim the README | It had no licence, so nobody could reuse it; the README and the release zip now carry it too. The README also lost its build-from-source details and some wordiness. |
 | 2026-12-15 | — | Docs | Shorten the README's unzip step | It explained too much; it now just says to unzip, then run the exe. |
 | 2026-12-15 | — | Docs | Move the README's example pictures to an Examples section at the bottom, the person's card first, and say to unzip before running | The pictures pushed the setup steps far down the page; "What you get" now links to them. Running the exe from inside the zip leaves the decrypter behind, so How to run now says to unzip first. Checked the README's headings and the link's anchor. |
