@@ -9,18 +9,17 @@ namespace WaTool;
 /// </summary>
 static partial class Wrapped
 {
-    static string Timeline(ChartData d)
+    /// <param name="log">The values on a logarithmic scale, for the twin beside it.</param>
+    static string Timeline(ChartData d, bool log)
     {
         var everyone = d.People.Concat(d.Grey).ToList();
         const int plotBottom = 720, x0 = 80;
         double x1 = PlotRight(everyone.Select(k => (d.Label[k], Plain(d.Running[k][^1]))));
-        long most = Math.Max(1, everyone.Count == 0 ? 1 : everyone.Max(k => d.Running[k][^1]));
-        long step = NiceStep(most), yMax = NiceMax(most, step);
+        long most = everyone.Count == 0 ? 1 : everyone.Max(k => d.Running[k][^1]);
         double X(DateTime t) => d.X(t, x0, x1);
-        double Y(long v) => plotBottom - (plotBottom - ChartPlotTop) * (double)v / yMax;
 
         var s = new StringBuilder();
-        ValueGrid(s, Y, yMax, step, x0, x1);
+        var Y = ValueAxis(s, most, log, ChartPlotTop, plotBottom, x0, x1);
         MonthAxis(s, X, d.Start, d.End, ChartPlotTop, plotBottom);
         var at = Spread(everyone.Select(k => (k, Y(d.Running[k][^1]))), ChartPlotTop - 6, plotBottom + 4);
 
@@ -39,8 +38,8 @@ static partial class Wrapped
             s.Append("</g>\n");
         }
 
-        return Frame(d, S.Charts.TimelineTitle(d.P.AllTime, d.P.Year, d.P.Start.Year),
-            S.Charts.TimelineSubtitle(d.P.AllTime, d.Mine, PeriodTop),
-            s.ToString(), plotBottom, S.Charts.HoverLine);
+        string title = S.Charts.TimelineTitle(d.P.AllTime, d.P.Year, d.P.Start.Year);
+        return Frame(d, log ? S.Charts.LogTitle(title) : title, S.Charts.TimelineSubtitle(d.P.AllTime, d.Mine, PeriodTop),
+            s.ToString(), plotBottom, (log ? S.Charts.LinesLog : "") + S.Charts.HoverLine);
     }
 }

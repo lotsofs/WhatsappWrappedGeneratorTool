@@ -9,7 +9,8 @@ namespace WaTool;
 /// </summary>
 static partial class Wrapped
 {
-    static string YearsChart(ChartData d)
+    /// <param name="log">The values on a logarithmic scale, for the twin beside it.</param>
+    static string YearsChart(ChartData d, bool log)
     {
         int prev = d.P.Year - 1;
         const int x0 = 80, plotBottom = 720;
@@ -41,14 +42,12 @@ static partial class Wrapped
         var now = lines[^1].Totals;
 
         double x1 = PlotRight(lines.Select(l => (l.Label, Plain(l.Totals[^1]))));
-        long most = Math.Max(1, lines.Max(l => l.Totals[^1]));
-        long step = NiceStep(most), yMax = NiceMax(most, step);
+        long most = lines.Max(l => l.Totals[^1]);
         var yearEnd = thisStart.AddYears(1);
         double X(double day) => x0 + (x1 - x0) * day / (yearEnd - thisStart).TotalDays;
-        double Y(long v) => plotBottom - (plotBottom - ChartPlotTop) * (double)v / yMax;
 
         var s = new StringBuilder();
-        ValueGrid(s, Y, yMax, step, x0, x1);
+        var Y = ValueAxis(s, most, log, ChartPlotTop, plotBottom, x0, x1);
         MonthAxis(s, t => X((t - thisStart).TotalDays), thisStart, yearEnd, ChartPlotTop, plotBottom);
 
         // Oldest first, this year on top; a dot every 7 days with its total.
@@ -69,19 +68,22 @@ static partial class Wrapped
                      i == lines.Count - 1 || i == lines.Count - 2 ? "#000" : "#666");
 
         // The headline: this year so far against last year to the same date.
+        // At the top left, where the lines are still low; on a log scale they rise at once, so at the bottom.
         if (!alone)
         {
+            int headY = log ? plotBottom - 100 : ChartPlotTop + 56;
             var then = lines[^2].Totals;
             int sameDay = Math.Min(now.Length - 1, then.Length - 1);
             long diff = now[^1] - then[sameDay];
             string onDay = lines[^2].Start.AddDays(sameDay - 1).ToString(S.Dates.Long, S.Culture);
-            if (diff == 0) Boxed(s, x0 + 20, ChartPlotTop + 56, 22, 32, Parts(S.Charts.YearsSame(onDay)));
-            else Boxed(s, x0 + 20, ChartPlotTop + 56, 22, 32,
+            if (diff == 0) Boxed(s, x0 + 20, headY, 22, 32, Parts(S.Charts.YearsSame(onDay)));
+            else Boxed(s, x0 + 20, headY, 22, 32,
                        Parts(diff > 0 ? S.Charts.YearsMore(onDay) : S.Charts.YearsFewer(onDay), ("n", Plain(Math.Abs(diff)), Box)));
         }
 
         bool prevMissing = !days.Keys.Any(k => k.Year == prev);
-        return Frame(d, S.Charts.YearsTitle(d.P.Year, first, prev, alone), S.Charts.YearsSubtitle(d.Mine, alone, prevMissing, prev),
-            s.ToString(), plotBottom, S.Charts.HoverLine);
+        string title = S.Charts.YearsTitle(d.P.Year, first, prev, alone);
+        return Frame(d, log ? S.Charts.LogTitle(title) : title, S.Charts.YearsSubtitle(d.Mine, alone, prevMissing, prev),
+            s.ToString(), plotBottom, (log ? S.Charts.LinesLog : "") + S.Charts.HoverLine);
     }
 }

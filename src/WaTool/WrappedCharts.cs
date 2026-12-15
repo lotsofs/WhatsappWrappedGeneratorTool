@@ -139,12 +139,18 @@ static partial class Wrapped
             status?.Invoke(S.Guide.Chart(name), false);
             page.Add(SaveSvg(folder, name, svg(), pngSvg?.Invoke()));
         }
-        Chart(S.Files.Timeline, () => Timeline(d));
+        // A chart with a value scale, then its twin on a logarithmic one.
+        void Both(string name, Func<bool, string> svg, Func<bool, string>? pngSvg = null)
+        {
+            Chart(name, () => svg(false), pngSvg is null ? null : () => pngSvg(false));
+            Chart(S.Files.LogScale(name), () => svg(true), pngSvg is null ? null : () => pngSvg(true));
+        }
+        Both(S.Files.Timeline, log => Timeline(d, log));
         Chart(S.Files.Ranks, () => Ranks(d));
-        Chart(S.Files.Race, () => Race(d, animated: true), () => Race(d, animated: false));
-        Chart(S.Files.Growth, () => Growth(d, animated: true), () => Growth(d, animated: false));
+        Both(S.Files.Race, log => Race(d, animated: true, log), log => Race(d, animated: false, log));
+        Both(S.Files.Growth, log => Growth(d, animated: true, log), log => Growth(d, animated: false, log));
         Chart(S.Files.Calendar, () => Calendar(d));
-        Chart(d.P.AllTime ? S.Files.EveryYear : S.Files.YearsAgainst(d.P.Year), () => YearsChart(d));
+        Both(d.P.AllTime ? S.Files.EveryYear : S.Files.YearsAgainst(d.P.Year), log => YearsChart(d, log));
     }
 
     const int ChartHeaderEnd = 110, ChartPlotTop = 160;
@@ -231,14 +237,31 @@ static partial class Wrapped
     static double PlotRight(IEnumerable<(string Name, string Value)> ends) =>
         ChartWidth - 20 - 12 - ends.Select(e => EndLabelWidth(e.Name, e.Value)).DefaultIfEmpty(0).Max();
 
-    /// <summary>Light grid lines with their numbers on the left, every step from 0 to max.</summary>
-    static void ValueGrid(StringBuilder s, Func<long, double> y, long max, long step, double x0, double x1)
+    /// <summary>
+    /// A line chart's value axis, 0 at plotBottom, with light grid lines and their numbers on the left. Straight up to
+    /// a round maximum at plotTop, a line every round step; or logarithmic (of 1 + the value, so 0 stays at the bottom)
+    /// up to most at plotTop, a line at 0, 1, 10, 100... Gives each value's y.
+    /// </summary>
+    static Func<long, double> ValueAxis(StringBuilder s, long most, bool log, int plotTop, int plotBottom, double x0, double x1)
     {
-        for (long v = 0; v <= max; v += step)
+        most = Math.Max(1, most);
+        long step = NiceStep(most), max = NiceMax(most, step);
+        Func<long, double> y = log
+            ? v => plotBottom - (plotBottom - plotTop) * Math.Log(1 + v) / Math.Log(1 + most)
+            : v => plotBottom - (plotBottom - plotTop) * (double)v / max;
+        var lines = log ? new[] { 0L }.Concat(Powers(most)) : Enumerable.Range(0, (int)(max / step) + 1).Select(i => i * step);
+        foreach (long v in lines)
         {
             s.Append($"""<line x1="{F(x0)}" y1="{F(y(v))}" x2="{F(x1)}" y2="{F(y(v))}" stroke="{(v == 0 ? "#999" : "#e3e3e3")}" stroke-width="1"/>""" + "\n");
             s.Append(Text((int)x0 - 8, (int)Math.Round(y(v) + 4), Plain(v), Font, 12, fill: "#555", anchor: "end"));
         }
+        return y;
+    }
+
+    /// <summary>1, 10, 100... up to most.</summary>
+    static IEnumerable<long> Powers(long most)
+    {
+        for (long v = 1; v <= most; v *= 10) yield return v;
     }
 
     /// <summary>A round step for about 4 or 5 grid lines up to most: 1, 2 or 5 times a power of ten.</summary>

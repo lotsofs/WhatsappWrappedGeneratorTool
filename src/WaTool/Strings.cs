@@ -87,6 +87,8 @@ static class S
         public const string Everyone = "Everyone", Timeline = "Timeline", Ranks = "Ranks", Race = "Race", Growth = "Growth",
                             Calendar = "Calendar", EveryYear = "Every year";
         public static string YearsAgainst(int year) => $"{year} vs earlier years";
+        /// <summary>A chart's twin on a logarithmic scale, beside it: "Timeline (log scale)".</summary>
+        public static string LogScale(string chart) => $"{chart} (log scale)";
     }
 
     /// <summary>A double-click or plain run (Start.cs).</summary>
@@ -529,7 +531,9 @@ static class S
         public const string HoverLine = "Hover a line for more info.", HoverDot = "Hover a dot for more info.";
         public const string HoverDay = "Hover a day for more info.";
         public const string Play = "Open the SVG in a browser to watch it play.";
-        public const string LogScale = "Bars are on a logarithmic scale. ";
+        public const string BarsLog = "Bars are on a logarithmic scale. ", LinesLog = "Lines are on a logarithmic scale. ";
+        /// <summary>The title of a chart's twin on a logarithmic scale.</summary>
+        public static string LogTitle(string title) => $"{title}, log scale";
 
         /// <summary>What the timeline, ranks, race and growth count, at the end of their subtitles.</summary>
         static string Cumulative(string mine, bool allTime) =>

@@ -16,14 +16,12 @@ static partial class Wrapped
     /// <summary>Where the race's and growth's bars start (their names to the left) and their longest ends.</summary>
     const int BarsLeft = 230, BarsRight = ChartWidth - 20 - 120;
     /// <summary>
-    /// The race's and growth's bars on a logarithmic scale (of 1 + the count); false for a straight one. Not a const:
-    /// the compiler would then warn that the other branches can't be reached, and warnings are errors here.
+    /// How much of the bars' length a count gets, against the biggest, on a straight scale or (log) a logarithmic one
+    /// of 1 + the count; the same sum in the scripts.
     /// </summary>
-    static readonly bool LogBars = false;
-    /// <summary>How much of the bars' length a count gets, against the biggest; the same sum in the scripts.</summary>
-    static double BarShare(double v, double max) => LogBars ? Math.Log(1 + v) / Math.Log(1 + max) : v / max;
-    static string BarShareJs => $"const share = (v, max) => {(LogBars ? "Math.log(1 + v) / Math.log(1 + max)" : "v / max")};";
-    static string BarScaleNote => LogBars ? S.Charts.LogScale : "";
+    static double BarShare(double v, double max, bool log) => log ? Math.Log(1 + v) / Math.Log(1 + max) : v / max;
+    static string BarShareJs(bool log) => $"const share = (v, max) => {(log ? "Math.log(1 + v) / Math.log(1 + max)" : "v / max")};";
+    static string BarsTitle(string title, bool log) => log ? S.Charts.LogTitle(title) : title;
 
     /// <summary>Each day's date as the race and growth show it, as a script's array.</summary>
     static string DayLabelsJs(ChartData d, int days) =>
@@ -59,7 +57,8 @@ static partial class Wrapped
         $"""<text id="date" x="{ChartWidth - 50}" y="{top - 16}" font-family="{Font}" font-size="44" font-weight="bold" fill="#c8c8c8" text-anchor="end">{Esc(d.P.Day(d.P.LastDay))}</text>""" + "\n";
 
     /// <param name="animated">False leaves the script out: the last day, for the PNG.</param>
-    static string Race(ChartData d, bool animated)
+    /// <param name="log">The bars on a logarithmic scale, for the twin beside it.</param>
+    static string Race(ChartData d, bool animated, bool log)
     {
         const int row = 50, barHeight = 38;
         int top = ChartPlotTop + 40, plotBottom = top + 10 * row - 20; // the date above the bars
@@ -77,7 +76,7 @@ static partial class Wrapped
 
         int last = days - 1;
         long leader = Math.Max(1, bars.Max(k => running[k][last]));
-        double BarWidth(int k) => (BarsRight - BarsLeft) * BarShare(running[k][last], leader);
+        double BarWidth(int k) => (BarsRight - BarsLeft) * BarShare(running[k][last], leader, log);
 
         var s = new StringBuilder();
         s.Append($"""<clipPath id="bars"><rect x="20" y="{top - 4}" width="{ChartWidth - 40}" height="{10 * row + 4}"/></clipPath>""" + "\n");
@@ -107,7 +106,7 @@ static partial class Wrapped
                   const days = {{days}}, msPerDay = {{RaceMsPerDay}}, hold = {{RaceHoldMs}};
                   const dates = {{DayLabelsJs(d, days)}};
                   const x0 = {{BarsLeft}}, right = {{BarsRight}}, top = {{top}}, row = {{row}};
-                  {{BarShareJs}}
+                  {{BarShareJs(log)}}
                   const bars = P.map((p, b) => {
                     const g = document.getElementById("b" + b);
                     return { v: p[0], s: p[1], g: g, rect: g.querySelector("rect"), num: g.querySelector("text.v") };
@@ -144,7 +143,7 @@ static partial class Wrapped
                 """);
         }
 
-        return Frame(d, S.Charts.RaceTitle(d.P.AllTime, d.P.Year, d.P.Start.Year), S.Charts.RaceSubtitle(d.P.AllTime, d.Mine),
-            s.ToString(), plotBottom, BarScaleNote + S.Charts.Play);
+        return Frame(d, BarsTitle(S.Charts.RaceTitle(d.P.AllTime, d.P.Year, d.P.Start.Year), log), S.Charts.RaceSubtitle(d.P.AllTime, d.Mine),
+            s.ToString(), plotBottom, (log ? S.Charts.BarsLog : "") + S.Charts.Play);
     }
 }

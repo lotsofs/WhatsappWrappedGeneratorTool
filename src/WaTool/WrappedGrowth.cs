@@ -11,7 +11,8 @@ namespace WaTool;
 static partial class Wrapped
 {
     /// <param name="animated">False leaves the script out: the last day, for the PNG.</param>
-    static string Growth(ChartData d, bool animated)
+    /// <param name="log">The bars on a logarithmic scale, for the twin beside it.</param>
+    static string Growth(ChartData d, bool animated, bool log)
     {
         const int row = 26, barHeight = 20, extraGap = 26;
         int top = ChartPlotTop + 40; // the date above the bars
@@ -37,14 +38,14 @@ static partial class Wrapped
                 ranks[k][i] = running[k][i] == 0 ? 0 : 1 + running.Count(t => t[i] > running[k][i]);
 
         long most = Math.Max(1, all.Count == 0 ? 1 : all.Max(k => running[k][last]));
-        double BarWidth(double v) => (BarsRight - BarsLeft) * BarShare(v, most);
+        double BarWidth(double v) => (BarsRight - BarsLeft) * BarShare(v, most, log);
         int RowY(int b) => top + b * row + (b >= bars.Count ? extraGap : 0);
-        int plotBottom = Math.Max(ChartPlotTop + 200, RowY(all.Count) + (LogBars ? 12 : -10));
+        int plotBottom = Math.Max(ChartPlotTop + 200, RowY(all.Count) + (log ? 12 : -10));
 
         var s = new StringBuilder();
         // On a log scale a faint line at 1, 10, 100... with its number under the bars, to read them by.
-        if (LogBars && all.Count > 0)
-            for (long tick = 1; tick <= most; tick *= 10)
+        if (log && all.Count > 0)
+            foreach (long tick in Powers(most))
             {
                 double x = BarsLeft + BarWidth(tick);
                 s.Append($"""<line x1="{F(x)}" y1="{top - 4}" x2="{F(x)}" y2="{RowY(all.Count) - 2}" stroke="#e3e3e3" stroke-width="1"/>""" + "\n");
@@ -77,7 +78,7 @@ static partial class Wrapped
                   const days = {{days}}, msPerDay = {{RaceMsPerDay}}, hold = {{RaceHoldMs}};
                   const dates = {{DayLabelsJs(d, days)}};
                   const x0 = {{BarsLeft}}, length0 = {{F(BarsRight - BarsLeft)}}, most = {{most}};
-                  {{BarShareJs}}
+                  {{BarShareJs(log)}}
                   const bars = V.map((v, b) => {
                     const g = document.getElementById("g" + b);
                     return { v: v, r: R[b], rect: g.querySelector("rect"), num: g.querySelector("text.v") };
@@ -106,7 +107,7 @@ static partial class Wrapped
                 """);
         }
 
-        return Frame(d, S.Charts.GrowthTitle(d.P.AllTime, d.P.Year, d.P.Start.Year), S.Charts.GrowthSubtitle(d.P.AllTime, d.Mine, PeriodTop),
-            s.ToString(), plotBottom, BarScaleNote + S.Charts.Play);
+        return Frame(d, BarsTitle(S.Charts.GrowthTitle(d.P.AllTime, d.P.Year, d.P.Start.Year), log), S.Charts.GrowthSubtitle(d.P.AllTime, d.Mine, PeriodTop),
+            s.ToString(), plotBottom, (log ? S.Charts.BarsLog : "") + S.Charts.Play);
     }
 }
