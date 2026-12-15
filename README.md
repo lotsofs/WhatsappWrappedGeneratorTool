@@ -14,28 +14,28 @@ Unfortunately, it only works on Windows and only for backups made on Android.
 
 ## What you get
 
-A Wrapped for each year, and one for all time: charts of who you talked to most, a card and a text file for each person, and a page with all of them. There are [examples](#examples) at the bottom of this page.
+A Wrapped for each year, and one for all time: Charts of who you talked to most, a card and a text file for each person, and a page with all of them. See the [examples](#examples) at the bottom.
 
 ## What you need
 
-- A 64-bit Windows PC. Nothing needs installing: the download contains everything it needs. Keep the `crypt15-decrypt` folder next to `WhatsAppAnalysis.exe`; it holds the decrypter. Only building it from the source takes the [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) and [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) SDKs, and a clone with its submodule (`git clone --recursive`, or `git submodule update --init` afterwards).
+- A 64-bit Windows PC. 
 - The backup in crypt15 format and its 64-digit encryption key. The program will guide you on where to find them.
 
 ## Getting the files off your Android phone
 
 WhatsApp keeps changing its menus, and tries out different ones on different phones, so yours may be named or ordered a little differently or significantly differently. iPhone backups are a different format and can't be read.
 
-1. **The 64-digit key:** WhatsApp → Settings → Storage and data → Chat backup → Backup settings → End-to-end encrypted backup → More options → 64-digit encryption key → **Generate your 64-digit key**. Write the key down: the program asks for it. Already using a 64-digit key: Just make a fresh backup with **Create backup now** on the Chat backup screen. Forgotten it: Reset the end-to-end encrypted backup and make a new key; that deletes your backups, but should not delete the chats on the phone.
-2. **Copy the backup:** Once the backup is done, copy `Internal storage\Android\media\com.whatsapp\WhatsApp\Databases\msgstore.db.crypt15` to the PC, into the `input` folder next to `WhatsAppAnalysis.exe`. The dated `msgstore-YYYY-MM-DD.1.db.crypt15` files are older backups.
-3. **Contact names (optional):** Without them, people show up as the name they set in WhatsApp, or their number. Export your address book: Contacts app → menu → Manage contacts → **Export contacts**, and put the `.vcf` file in the `input` folder too. Numbers are matched on their last nine digits, so it doesn't matter whether they're saved with or without the country code.
+1. **The 64-digit key:** WhatsApp → Settings → Storage and data → Chat backup → Backup settings → End-to-end encrypted backup → More options → 64-digit encryption key → **Generate your 64-digit key**. Already using a 64-digit key: Just make a fresh backup with **Create backup now** on the Chat backup screen. Forgotten it: Reset the end-to-end encrypted backup and make a new key; that deletes your backups, but should not delete the chats on the phone.
+2. **Copy the backup:** Once the backup is done, find it at `Internal storage\Android\media\com.whatsapp\WhatsApp\Databases\msgstore.db.crypt15`. The dated `msgstore-YYYY-MM-DD.1.db.crypt15` files are older backups.
+3. **Contact names (optional):** Without them, people show up as the name they set in WhatsApp, or their number. Export your address book: Contacts app → menu → Manage contacts → **Export contacts**.
 
 ## How to run
 
-Unzip the folder. Then double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
+Unzip the folder. Then double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because I'm not paying to have the exe signed: Choose "More info" and then "Run anyway".
 
 ## Licence
 
-None yet: all rights reserved. The bundled emoji, flags and font keep their own licences, which are next to them in [src/WaTool/emoji](src/WaTool/emoji) and [src/WaTool/fonts](src/WaTool/fonts).
+[MIT](LICENSE). The bundled emoji, flags and font keep their own licences, which are next to them in [src/WaTool/emoji](src/WaTool/emoji) and [src/WaTool/fonts](src/WaTool/fonts).
 
 ## Credits
 
@@ -49,12 +49,8 @@ Cards' font: [Fredoka](https://github.com/hafontia/Fredoka-One) by The Fredoka P
 
 ## Examples
 
-These two are from a real Wrapped, with every name changed.
-
-A person's card:
+Examples Wrapped images, formed from real data, but with fake names.
 
 <img src="docs/examples/Alice.svg" alt="Card for one person" width="420">
-
-The timeline: messages with text in each 1-on-1 chat, added up over the year.
 
 ![Timeline of the year's messages per person](docs/examples/Timeline.svg)
