@@ -6,6 +6,7 @@ Finished [TODO](TODO.md) items, newest first. A code can be reused once its item
 
 | Date | Code | Area | Change | Why / how |
 |---|---|---|---|---|
+| 2026-12-15 | — | Docs | Shorten the README's unzip step | It explained too much; it now just says to unzip, then run the exe. |
 | 2026-12-15 | — | Docs | Move the README's example pictures to an Examples section at the bottom, the person's card first, and say to unzip before running | The pictures pushed the setup steps far down the page; "What you get" now links to them. Running the exe from inside the zip leaves the decrypter behind, so How to run now says to unzip first. Checked the README's headings and the link's anchor. |
 | 2026-12-14 | — | Build | Leave SkiaSharp's native .pdb files out of the published build | They landed beside the exe in build\ and would have gone into the release zip. Republished: build\ holds only the exe, crypt15-decrypt\ and README.md, and the 1.0 zip made from it runs from a fresh unzip. |
 | 2026-12-14 | — | Docs | Show an example timeline and person's card in the README | Readers couldn't see what the tool makes; the pictures come from a real Wrapped drawn from a copy of analysis.db with every contact renamed (Alice, Bob, …). A check of both pictures against every real contact name found none, and it did catch a planted one. |

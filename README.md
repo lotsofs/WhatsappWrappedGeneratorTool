@@ -31,7 +31,7 @@ WhatsApp keeps changing its menus, and tries out different ones on different pho
 
 ## How to run
 
-Unzip the whole download first: running the exe from inside the zip doesn't work, because it needs the `crypt15-decrypt` folder next to it. Then double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
+Unzip the folder. Then double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
 
 ## Licence
 
