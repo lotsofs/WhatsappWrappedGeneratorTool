@@ -14,15 +14,7 @@ Unfortunately, it only works on Windows and only for backups made on Android.
 
 ## What you get
 
-A Wrapped for each year, and one for all time: charts of who you talked to most, a card and a text file for each person, and a page with all of them. These two are from a real Wrapped, with every name changed.
-
-The timeline: messages with text in each 1-on-1 chat, added up over the year.
-
-![Timeline of the year's messages per person](docs/examples/Timeline.svg)
-
-A person's card:
-
-<img src="docs/examples/Alice.svg" alt="Card for one person" width="420">
+A Wrapped for each year, and one for all time: charts of who you talked to most, a card and a text file for each person, and a page with all of them. There are [examples](#examples) at the bottom of this page.
 
 ## What you need
 
@@ -39,7 +31,7 @@ WhatsApp keeps changing its menus, and tries out different ones on different pho
 
 ## How to run
 
-Double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
+Unzip the whole download first: running the exe from inside the zip doesn't work, because it needs the `crypt15-decrypt` folder next to it. Then double-click `WhatsAppAnalysis.exe`. It will guide you step by step from there. Windows may warn that it's from an unknown publisher, because the exe isn't signed: Choose "More info" and then "Run anyway".
 
 ## Licence
 
@@ -54,3 +46,15 @@ Emoji images: [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google.
 Flags: from Noto Emoji's region-flags set, in the public domain.
 
 Cards' font: [Fredoka](https://github.com/hafontia/Fredoka-One) by The Fredoka Project Authors, cut from the variable font in google/fonts with fontTools down to Latin characters, as TTF for the PNG and WOFF2 inside each SVG.
+
+## Examples
+
+These two are from a real Wrapped, with every name changed.
+
+A person's card:
+
+<img src="docs/examples/Alice.svg" alt="Card for one person" width="420">
+
+The timeline: messages with text in each 1-on-1 chat, added up over the year.
+
+![Timeline of the year's messages per person](docs/examples/Timeline.svg)
