@@ -6,8 +6,8 @@ namespace WaTool;
 /// The charts at the top of the Wrapped folder (the per-person files are in its People folder): the timeline, ranks,
 /// the bar race, the bars growing in a fixed order, the calendar, and this year against the years before. Beside them
 /// is the card of everyone (see <see cref="Write"/>). What the charts share: each contact's running totals (weekly in a
-/// year, monthly in all time), who was ever in the top 10 and their colours, names, and the charts' frame, month axis
-/// and names at the lines' ends.
+/// year, monthly in all time, and day by day), who was ever in the top 10 and their colours, names, and the charts'
+/// frame, month axis and names at the lines' ends.
 /// </summary>
 static partial class Wrapped
 {
@@ -42,6 +42,8 @@ static partial class Wrapped
         public required List<int> Grey;
         public required IReadOnlyList<string> Label; // per contact: first name, and a last-name initial when two share one
         public required Dictionary<DateTime, long> DaysThis, DaysBefore; // counted messages per day, all contacts: the period, the years before
+        /// <summary>The day-by-day totals (see <see cref="Daily"/>), made once for the charts that use them.</summary>
+        public DailyTotals? DailyTotals;
 
         public DateTime Start => Points[0];
         public DateTime End => Points[^1];

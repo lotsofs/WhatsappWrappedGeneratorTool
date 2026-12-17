@@ -34,7 +34,9 @@ static partial class Wrapped
     /// </summary>
     sealed record DailyTotals(int Days, List<long[]> Running, List<int> Order, List<List<int>> Top10);
 
-    static DailyTotals Daily(ChartData d)
+    static DailyTotals Daily(ChartData d) => d.DailyTotals ??= MakeDaily(d);
+
+    static DailyTotals MakeDaily(ChartData d)
     {
         int days = (d.P.LastDay.Date - d.Start).Days + 1;
         var running = d.Contacts.Select(p =>

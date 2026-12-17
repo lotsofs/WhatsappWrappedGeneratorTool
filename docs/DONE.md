@@ -6,6 +6,7 @@ Finished [TODO](TODO.md) items, newest first. A code can be reused once its item
 
 | Date | Code | Area | Change | Why / how |
 |---|---|---|---|---|
+| 2026-12-17 | — | Wrapped | Draw the timeline day by day, with a tooltip per day | Weekly points (monthly in all time) hid when people sped up or went quiet; the lines now step each day, and who is in colour still comes from the weekly top 10 so colours match the ranks. Checked on a made-up database (every other chart unchanged) and the real 2026 and all-time Wrappeds (same people and frames); the README example was remade from the anonymised copy and checked free of real names. |
 | 2026-12-15 | — | Wrapped | Add a log-scale twin beside the timeline, race, growth and years chart | Small totals were squashed flat under the biggest on a straight scale; each of these charts is now also drawn on a log scale of 1 + the count, saved as "<name> (log scale)" and shown beside it on the page. Checked on a made-up database and the real 2026 and all-time Wrappeds (168 frames on the page, was 164). |
 | 2026-12-15 | — | Docs | Fix a typo in the README's examples | "Examples Wrapped images" now reads "Example Wrapped images". |
 | 2026-12-15 | — | Licence | License the project under MIT and trim the README | It had no licence, so nobody could reuse it; the README and the release zip now carry it too. The README also lost its build-from-source details and some wordiness. |

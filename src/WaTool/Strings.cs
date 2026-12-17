@@ -540,7 +540,7 @@ static class S
             $"Messages with text in {mine} 1-on-1 chats, both ways, cumulative{(allTime ? "" : " from 1 January")}.";
 
         public static string TimelineTitle(bool allTime, int year, int startYear) =>
-            allTime ? $"Messages per contact since {startYear}, month by month, cumulative" : $"Messages per contact in {year}, week by week";
+            allTime ? $"Messages per contact since {startYear}, day by day, cumulative" : $"Messages per contact in {year}, day by day";
         public static string TimelineSubtitle(bool allTime, string mine, int top) => (allTime
             ? $"In color everyone who was in the top 10 at the end of any month, in grey the rest of the all-time top {top}: "
             : $"In color everyone who was in the top 10 at the end of any week, in grey the rest of the year's top {top}: ") + Cumulative(mine, allTime);
