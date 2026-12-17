@@ -85,7 +85,7 @@ static class S
         /// <summary>A contact without a name, in file names and on their card.</summary>
         public const string Unknown = "Unknown";
         public const string Everyone = "Everyone", Timeline = "Timeline", Ranks = "Ranks", Race = "Race", Growth = "Growth",
-                            Calendar = "Calendar", EveryYear = "Every year";
+                            Calendar = "Calendar", PersonOfTheDay = "Person of the day", EveryYear = "Every year";
         public static string YearsAgainst(int year) => $"{year} vs earlier years";
         /// <summary>A chart's twin on a logarithmic scale, beside it: "Timeline (log scale)".</summary>
         public static string LogScale(string chart) => $"{chart} (log scale)";
@@ -577,6 +577,15 @@ static class S
         public const string Fewer = "Fewer", MoreKey = "More";
         public static string CalendarBusiest(string day, long n, int none) => $"Busiest: {day}, {n} messages. Days without any: {none}.";
         public static string CalendarTip(string day, long n) => $"{day}: {n} {Plural(n, "message", "messages")}";
+
+        public static string PersonOfTheDayTitle(bool allTime, int year, string firstDay) =>
+            allTime ? $"Person of the day, every day since {firstDay}" : $"Person of the day, every day of {year}";
+        public static string PersonOfTheDaySubtitle(string mine) =>
+            $"Each day in the color of who had the most messages with text in {mine} 1-on-1 chats that day, both ways. Colors as on the other charts.";
+        public static string DayPersonTip(string day, string name, long theirs, long all) => $"{day}: {name}, {theirs} of {all} {Plural(all, "message", "messages")}";
+        public static string DayNoMessages(string day) => $"{day}: no messages";
+        public const string DaysLedKey = "Days on top:", AnyoneElse = "Anyone else", NoMessages = "No messages";
+        public static string DaysLed(string name, int days) => $"{name} {days}";
 
         public static string YearsTitle(int year, int first, int previous, bool alone) =>
             alone ? $"{year}, the backup's first year" : first < previous ? $"{year} against {first}–{previous}" : $"{year} against {previous}";

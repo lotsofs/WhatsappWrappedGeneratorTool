@@ -4,10 +4,10 @@ namespace WaTool;
 
 /// <summary>
 /// The charts at the top of the Wrapped folder (the per-person files are in its People folder): the timeline, ranks,
-/// the bar race, the bars growing in a fixed order, the calendar, and this year against the years before. Beside them
-/// is the card of everyone (see <see cref="Write"/>). What the charts share: each contact's running totals (weekly in a
-/// year, monthly in all time, and day by day), who was ever in the top 10 and their colours, names, and the charts'
-/// frame, month axis and names at the lines' ends.
+/// the bar race, the bars growing in a fixed order, the calendar and the person of the day, and this year against the
+/// years before. Beside them is the card of everyone (see <see cref="Write"/>). What the charts share: each contact's
+/// running totals (weekly in a year, monthly in all time, and day by day), who was ever in the top 10 and their
+/// colours, names, and the charts' frame, month axis and names at the lines' ends.
 /// </summary>
 static partial class Wrapped
 {
@@ -152,6 +152,7 @@ static partial class Wrapped
         Both(S.Files.Race, log => Race(d, animated: true, log), log => Race(d, animated: false, log));
         Both(S.Files.Growth, log => Growth(d, animated: true, log), log => Growth(d, animated: false, log));
         Chart(S.Files.Calendar, () => Calendar(d));
+        Chart(S.Files.PersonOfTheDay, () => PersonOfTheDay(d));
         Both(d.P.AllTime ? S.Files.EveryYear : S.Files.YearsAgainst(d.P.Year), log => YearsChart(d, log));
     }
 
@@ -159,9 +160,10 @@ static partial class Wrapped
 
     /// <summary>
     /// A chart in the cards' look: the title and a line under it on the header block, the body on a white block that
-    /// ends 40 px under plotBottom, and the small print. Hovering a ".p" group in a browser brings it forward.
+    /// ends 40 px under plotBottom, and the small print. Hovering a ".p" group in a browser brings it forward; css adds
+    /// the chart's own rules.
     /// </summary>
-    static string Frame(ChartData d, string title, string subtitle, string body, int plotBottom, string footNote)
+    static string Frame(ChartData d, string title, string subtitle, string body, int plotBottom, string footNote, string css = "")
     {
         var s = new StringBuilder();
         s.Append(Text(40, 58, title, Font, 28, bold: true));
@@ -174,7 +176,7 @@ static partial class Wrapped
         const int Left = 10, Right = ChartWidth - 10;
         string panels = Panel(Left, 10, Right, ChartHeaderEnd, HeaderPanel) + Panel(Left, ChartHeaderEnd + 10, Right, plotBottom + 40, "#ffffff")
                       + Panel(Left, footTop, Right, footEnd, FooterPanel);
-        return SvgDocument(ChartWidth, footEnd + 10, S.Wrapped.Title(d.P.AllTime, d.P.Year, title), HoverCss, panels + s);
+        return SvgDocument(ChartWidth, footEnd + 10, S.Wrapped.Title(d.P.AllTime, d.P.Year, title), HoverCss + css, panels + s);
     }
 
     /// <summary>Hovering a ".p" group in a browser thickens its line (".l") and fades the others.</summary>
